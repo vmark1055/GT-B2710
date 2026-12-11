@@ -1,0 +1,26 @@
+# Список станций для Radio.
+# Формат строки:  Название|Адрес|ЦветRRGGBB
+# Пустые строки и строки, начинающиеся с #, игнорируются.
+# Адрес должен быть http:// на порту 80: другие порты телефон
+# запрещает неподписанным приложениям.
+#
+# Радио России
+Радио России|http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_64kbps|1E3A8A
+# Вести FM
+Вести FM|http://icecast.vgtrk.cdnvideo.ru/vestifm_mp3_64kbps|B91C1C
+# Маяк
+Маяк|http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_64kbps|0F766E
+# Культура
+Культура|http://icecast.vgtrk.cdnvideo.ru/kulturafm_mp3_64kbps|7C2D12
+# Jukin Oldies
+Jukin Oldies|http://ice3.securenetsystems.net/JUKIN|9D174D
+# Jazz 93.5
+Jazz 93.5|http://ice9.securenetsystems.net/JAZZ9352|4C1D95
+# MAX 93.1 Rock
+MAX 93.1 Rock|http://mbsradio.leanstream.co/CHLQFM-MP3|111827
+# RNZ Concert
+RNZ Concert|http://radionz-ice.streamguys.com/concert.mp3|065F46
+# RNZ National
+RNZ National|http://radionz-ice.streamguys.com/national.mp3|1D4ED8
+# FIP (Radio France)
+FIP|http://icecast.radiofrance.fr/fip-lofi.mp3|374151
