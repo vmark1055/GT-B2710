@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 ROOT=$(cd .. && pwd)
 PROGUARD="$ROOT/tools/proguard-7.10.0/lib/proguard.jar"
-APP_NAME=Radio
+APP_NAME=Radio2
 MIDLET_CLASS=player.PlayerMIDlet
 
 if [ ! -f "$PROGUARD" ]; then
@@ -15,7 +15,8 @@ if [ ! -f "$PROGUARD" ]; then
     exit 1
 fi
 
-rm -rf build "dist/$APP_NAME.jar" "dist/$APP_NAME.jad"
+rm -rf build "dist/$APP_NAME.jar" "dist/$APP_NAME.jad" \
+    "dist/Radio.jar" "dist/Radio.jad"
 mkdir -p build/classes build/stubs build/obf dist
 
 # 1. API stubs (compile-time only, not included in the JAR).
@@ -47,7 +48,7 @@ java -jar "$PROGUARD" @proguard-player.pro -libraryjars "$JAVA_BASE"
 cat > build/MANIFEST.MF <<EOF
 Manifest-Version: 1.0
 MIDlet-Name: $APP_NAME
-MIDlet-Version: 2.0
+MIDlet-Version: 2.1
 MIDlet-Vendor: Local
 MIDlet-1: $APP_NAME, , $MIDLET_CLASS
 MIDlet-Permissions: javax.microedition.io.Connector.http
@@ -67,7 +68,7 @@ printf 'MIDlet-Jar-Size: %s\r\n' "$SIZE"
 printf 'MIDlet-Jar-URL: %s.jar\r\n' "$APP_NAME"
 printf 'MIDlet-Name: %s\r\n' "$APP_NAME"
 printf 'MIDlet-Vendor: Local\r\n'
-printf 'MIDlet-Version: 2.0\r\n'
+printf 'MIDlet-Version: 2.1\r\n'
 printf 'MIDlet-Permissions: javax.microedition.io.Connector.http\r\n'
 printf 'MicroEdition-Configuration: CLDC-1.1\r\n'
 printf 'MicroEdition-Profile: MIDP-2.0\r\n'
