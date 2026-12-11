@@ -13,14 +13,12 @@ import javax.microedition.midlet.MIDlet;
 /**
  * Radio for the Samsung GT-B2710.
  *
- * The station list is read from /stations.txt inside the JAR, so it can be
- * edited without touching the code.  The background is a gradient in the
- * colour of the selected station.  Playback lives in Engine.
+ * The station list is compiled from res/stations.txt at build time, so it
+ * can be edited without touching the code.  The background is a gradient in
+ * the colour of the selected station.  Playback lives in Engine.
  */
 public class PlayerMIDlet extends MIDlet implements CommandListener,
         Engine.Listener {
-
-    private final Stations stations = new Stations();
 
     private Display display;
     private ScreenCanvas canvas;
@@ -44,9 +42,8 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     protected void startApp() {
         paused = false;
         if (display == null) {
-            stations.load();
-            if (stations.urls.length > 0) {
-                url = stations.urls[0];
+            if (StationData.urls.length > 0) {
+                url = StationData.urls[0];
             }
             display = Display.getDisplay(this);
 
@@ -141,12 +138,12 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     }
 
     private void playSelected(int index) {
-        if (index < 0 || index >= stations.urls.length) {
+        if (index < 0 || index >= StationData.urls.length) {
             return;
         }
         selected = index;
         playingIndex = index;
-        url = stations.urls[index];
+        url = StationData.urls[index];
         playCurrent();
     }
 
@@ -171,7 +168,7 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     }
 
     private void move(int delta) {
-        int count = stations.urls.length;
+        int count = StationData.urls.length;
         if (count == 0) {
             return;
         }
@@ -181,12 +178,12 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
         } else if (selected >= count) {
             selected = 0;
         }
-        status = S.s("Выбрано: ", stations.names[selected]);
+        status = S.s("Выбрано: ", StationData.names[selected]);
         canvas.repaint();
     }
 
     private void handleKey(int keyCode, int action) {
-        int count = stations.urls.length;
+        int count = StationData.urls.length;
         if (action == Canvas.UP || keyCode == -1) {
             move(-1);
             return;
@@ -218,21 +215,21 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     }
 
     private int stationColor() {
-        if (selected >= 0 && selected < stations.colors.length) {
-            return stations.colors[selected];
+        if (selected >= 0 && selected < StationData.colors.length) {
+            return StationData.colors[selected];
         }
         return 0x1E3A8A;
     }
 
     private String headerTitle() {
-        if (stations.names.length == 0) {
+        if (StationData.names.length == 0) {
             return "Нет станций";
         }
-        return S.s(S.s("", selected + 1), S.s(". ", stations.names[selected]));
+        return S.s(S.s("", selected + 1), S.s(". ", StationData.names[selected]));
     }
 
     private String rowText(int i) {
-        return S.s(S.s("", i + 1), S.s(".  ", stations.names[i]));
+        return S.s(S.s("", i + 1), S.s(".  ", StationData.names[i]));
     }
 
     private class ScreenCanvas extends Canvas {
@@ -277,7 +274,7 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
             if (rows < 1) {
                 rows = 1;
             }
-            int count = stations.names.length;
+            int count = StationData.names.length;
             if (count > 0) {
                 if (selected < top) {
                     top = selected;

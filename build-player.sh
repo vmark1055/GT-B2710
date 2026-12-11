@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build Radio MIDlet for Samsung GT-B2710 (MIDP 2.0 / CLDC 1.1).
+# Build Radio2 MIDlet for Samsung GT-B2710 (MIDP 2.0 / CLDC 1.1).
 # Separate build: does not touch ../src/radio, ../build.sh, ../proguard.pro
 # or the proven ../player build.
 set -e
@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 ROOT=$(cd .. && pwd)
 PROGUARD="$ROOT/tools/proguard-7.10.0/lib/proguard.jar"
-APP_NAME=Radio2
+APP_NAME=Radio2-2.3
 MIDLET_CLASS=player.PlayerMIDlet
 
 if [ ! -f "$PROGUARD" ]; then
@@ -16,7 +16,7 @@ if [ ! -f "$PROGUARD" ]; then
 fi
 
 rm -rf build "dist/$APP_NAME.jar" "dist/$APP_NAME.jad" \
-    "dist/Radio.jar" "dist/Radio.jad"
+    "dist/Radio.jar" "dist/Radio.jad" "dist/Radio2.jar" "dist/Radio2.jad"
 mkdir -p build/classes build/stubs build/obf dist
 
 # 1. API stubs (compile-time only, not included in the JAR).
@@ -24,12 +24,17 @@ find ../browser/stubs -name '*.java' > build/stubs.list
 javac --release 8 -encoding UTF-8 -d build/stubs @build/stubs.list
 jar cf build/midp-stubs.jar -C build/stubs .
 
-# 2. Application classes.
-find src -name '*.java' > build/src.list
+# 2. Station list: compile res/stations.txt into classes.  The JAR stays
+# class-only, exactly like the working Player build; no extra resource
+# entry can confuse the phone's installer.
+python3 gen-stations.py res/stations.txt build/gen
+
+# 3. Application classes.
+find src build/gen -name '*.java' > build/src.list
 javac --release 8 -encoding UTF-8 -cp build/midp-stubs.jar \
     -d build/classes @build/src.list
 
-# 3. Preverification for J2ME + class file version 47 (Java 1.3).
+# 4. Preverification for J2ME + class file version 47 (Java 1.3).
 # The Java SE library is required: without the real class hierarchy
 # ProGuard guesses StackMap types and produces frames the phone rejects.
 JH=$(java -XshowSettings:properties -version 2>&1 \
@@ -44,11 +49,11 @@ if [ ! -f "$JAVA_BASE" ]; then
 fi
 java -jar "$PROGUARD" @proguard-player.pro -libraryjars "$JAVA_BASE"
 
-# 4. JAR manifest.
+# 5. JAR manifest.
 cat > build/MANIFEST.MF <<EOF
 Manifest-Version: 1.0
 MIDlet-Name: $APP_NAME
-MIDlet-Version: 2.1
+MIDlet-Version: 2.3
 MIDlet-Vendor: Local
 MIDlet-1: $APP_NAME, , $MIDLET_CLASS
 MIDlet-Permissions: javax.microedition.io.Connector.http
@@ -56,11 +61,10 @@ MicroEdition-Configuration: CLDC-1.1
 MicroEdition-Profile: MIDP-2.0
 EOF
 
-# 5. Package JAR, with the station list as /stations.txt.
-jar cfm "dist/$APP_NAME.jar" build/MANIFEST.MF -C build/obf . \
-    -C res stations.txt
+# 6. Package JAR (classes + manifest only).
+jar cfm "dist/$APP_NAME.jar" build/MANIFEST.MF -C build/obf .
 
-# 6. Package JAD (CRLF line endings, as required by the MIDP spec).
+# 7. Package JAD (CRLF line endings, as required by the MIDP spec).
 SIZE=$(wc -c < "dist/$APP_NAME.jar" | tr -d ' ')
 {
 printf 'MIDlet-1: %s, , %s\r\n' "$APP_NAME" "$MIDLET_CLASS"
@@ -68,7 +72,7 @@ printf 'MIDlet-Jar-Size: %s\r\n' "$SIZE"
 printf 'MIDlet-Jar-URL: %s.jar\r\n' "$APP_NAME"
 printf 'MIDlet-Name: %s\r\n' "$APP_NAME"
 printf 'MIDlet-Vendor: Local\r\n'
-printf 'MIDlet-Version: 2.1\r\n'
+printf 'MIDlet-Version: 2.3\r\n'
 printf 'MIDlet-Permissions: javax.microedition.io.Connector.http\r\n'
 printf 'MicroEdition-Configuration: CLDC-1.1\r\n'
 printf 'MicroEdition-Profile: MIDP-2.0\r\n'

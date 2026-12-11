@@ -22,5 +22,3 @@ MAX 93.1 Rock|http://mbsradio.leanstream.co/CHLQFM-MP3|111827
 RNZ Concert|http://radionz-ice.streamguys.com/concert.mp3|065F46
 # RNZ National
 RNZ National|http://radionz-ice.streamguys.com/national.mp3|1D4ED8
-# FIP (Radio France)
-FIP|http://icecast.radiofrance.fr/fip-lofi.mp3|374151
