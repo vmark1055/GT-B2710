@@ -27,10 +27,10 @@ final class Engine {
         void engineStatus(Engine source, String text);
     }
 
-    /** 64 KB is about 8 seconds of 64 kbps MP3. */
-    private static final int CHUNK = 64 * 1024;
-    /** At most four chunks (about 32 s) are kept in memory. */
-    private static final int QUEUE_MAX = 4;
+    /** 128 KB is about 16 seconds of 64 kbps MP3. */
+    private static final int CHUNK = 128 * 1024;
+    /** At most two chunks (about 32 s) are kept in memory. */
+    private static final int QUEUE_MAX = 2;
     /** One chunk is collected before the first sound. */
     private static final int PREBUFFER = 1;
 
