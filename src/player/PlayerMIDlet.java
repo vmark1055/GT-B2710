@@ -13,9 +13,10 @@ import javax.microedition.midlet.MIDlet;
 /**
  * Radio for the Samsung GT-B2710.
  *
- * The station list is compiled from res/stations.txt at build time, so it
- * can be edited without touching the code.  The background is a gradient in
- * the colour of the selected station.  Playback lives in Engine.
+ * The station list is compiled from res/stations.txt as the default and
+ * can be edited on the phone; edits are kept in RecordStore.  The
+ * background is a gradient in the colour of the selected station.
+ * Playback lives in Engine.
  */
 public class PlayerMIDlet extends MIDlet implements CommandListener,
         Engine.Listener {
@@ -23,13 +24,18 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     private Display display;
     private ScreenCanvas canvas;
     private TextBox urlBox;
+    private TextBox listBox;
     private Command cmdStop;
+    private Command cmdList;
+    private Command cmdReset;
+    private Command cmdFiles;
     private Command cmdUrl;
     private Command cmdExit;
     private Command cmdOk;
     private Command cmdBack;
 
     private Engine engine;
+    private Stations list;
     private String url = "";
     private int selected;
     private int top;
@@ -42,20 +48,30 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     protected void startApp() {
         paused = false;
         if (display == null) {
-            if (StationData.urls.length > 0) {
-                url = StationData.urls[0];
+            list = Store.load();
+            if (list == null || list.names.length == 0) {
+                list = Stations.defaults();
+            }
+            if (list.urls.length > 0) {
+                url = list.urls[0];
             }
             display = Display.getDisplay(this);
 
             cmdStop = new Command("Стоп", Command.SCREEN, 1);
-            cmdUrl = new Command("Адрес", Command.SCREEN, 2);
-            cmdExit = new Command("Выход", Command.EXIT, 3);
+            cmdList = new Command("Список", Command.SCREEN, 2);
+            cmdReset = new Command("Сброс", Command.SCREEN, 3);
+            cmdUrl = new Command("Адрес", Command.SCREEN, 4);
+            cmdFiles = new Command("Файлы", Command.SCREEN, 5);
+            cmdExit = new Command("Выход", Command.EXIT, 6);
             cmdOk = new Command("OK", Command.OK, 1);
             cmdBack = new Command("Отмена", Command.BACK, 2);
 
             canvas = new ScreenCanvas();
             canvas.addCommand(cmdStop);
+            canvas.addCommand(cmdList);
+            canvas.addCommand(cmdReset);
             canvas.addCommand(cmdUrl);
+            canvas.addCommand(cmdFiles);
             canvas.addCommand(cmdExit);
             canvas.setCommandListener(this);
         }
@@ -84,8 +100,20 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
             stopPlayback();
             status = "Остановлено";
             canvas.repaint();
+        } else if (c == cmdList) {
+            editList();
+        } else if (c == cmdReset) {
+            resetList();
+        } else if (c == cmdFiles) {
+            checkFiles();
         } else if (c == cmdUrl) {
             editUrl();
+        } else if (d == listBox) {
+            if (c == cmdOk) {
+                applyList();
+            } else {
+                display.setCurrent(canvas);
+            }
         } else if (d == urlBox) {
             if (c == cmdOk) {
                 String s = trim(urlBox.getString());
@@ -137,13 +165,78 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
         display.setCurrent(urlBox);
     }
 
+    private void editList() {
+        listBox = new TextBox("Станции: Имя|Адрес|Цвет", list.text(),
+                4000, 0);
+        listBox.addCommand(cmdOk);
+        listBox.addCommand(cmdBack);
+        listBox.setCommandListener(this);
+        display.setCurrent(listBox);
+    }
+
+    private void applyList() {
+        Stations parsed = Stations.parse(listBox.getString());
+        if (parsed.names.length == 0) {
+            status = "Список пуст - не сохранён";
+            display.setCurrent(canvas);
+            canvas.repaint();
+            return;
+        }
+        list = parsed;
+        boolean saved = Store.save(list);
+        selected = 0;
+        top = 0;
+        playingIndex = -1;
+        if (!active && list.urls.length > 0) {
+            url = list.urls[0];
+        }
+        status = saved ? S.s("Список сохранён: ", list.names.length)
+                : "Список не сохранён (RecordStore)";
+        display.setCurrent(canvas);
+        canvas.repaint();
+    }
+
+    private void resetList() {
+        Store.reset();
+        list = Stations.defaults();
+        selected = 0;
+        top = 0;
+        playingIndex = -1;
+        if (!active && list.urls.length > 0) {
+            url = list.urls[0];
+        }
+        status = "Список восстановлен по умолчанию";
+        canvas.repaint();
+    }
+
+    private void checkFiles() {
+        status = "Проверяю файловый API...";
+        canvas.repaint();
+        new Thread() {
+            public void run() {
+                final String result = FileCheck.result();
+                if (display == null || destroyed) {
+                    return;
+                }
+                display.callSerially(new Runnable() {
+                    public void run() {
+                        status = result;
+                        if (canvas != null) {
+                            canvas.repaint();
+                        }
+                    }
+                });
+            }
+        }.start();
+    }
+
     private void playSelected(int index) {
-        if (index < 0 || index >= StationData.urls.length) {
+        if (index < 0 || index >= list.urls.length) {
             return;
         }
         selected = index;
         playingIndex = index;
-        url = StationData.urls[index];
+        url = list.urls[index];
         playCurrent();
     }
 
@@ -168,7 +261,7 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     }
 
     private void move(int delta) {
-        int count = StationData.urls.length;
+        int count = list.urls.length;
         if (count == 0) {
             return;
         }
@@ -178,12 +271,12 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
         } else if (selected >= count) {
             selected = 0;
         }
-        status = S.s("Выбрано: ", StationData.names[selected]);
+        status = S.s("Выбрано: ", list.names[selected]);
         canvas.repaint();
     }
 
     private void handleKey(int keyCode, int action) {
-        int count = StationData.urls.length;
+        int count = list.urls.length;
         if (action == Canvas.UP || keyCode == -1) {
             move(-1);
             return;
@@ -215,21 +308,21 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
     }
 
     private int stationColor() {
-        if (selected >= 0 && selected < StationData.colors.length) {
-            return StationData.colors[selected];
+        if (selected >= 0 && selected < list.colors.length) {
+            return list.colors[selected];
         }
         return 0x1E3A8A;
     }
 
     private String headerTitle() {
-        if (StationData.names.length == 0) {
+        if (list.names.length == 0) {
             return "Нет станций";
         }
-        return S.s(S.s("", selected + 1), S.s(". ", StationData.names[selected]));
+        return S.s(S.s("", selected + 1), S.s(". ", list.names[selected]));
     }
 
     private String rowText(int i) {
-        return S.s(S.s("", i + 1), S.s(".  ", StationData.names[i]));
+        return S.s(S.s("", i + 1), S.s(".  ", list.names[i]));
     }
 
     private class ScreenCanvas extends Canvas {
@@ -274,7 +367,7 @@ public class PlayerMIDlet extends MIDlet implements CommandListener,
             if (rows < 1) {
                 rows = 1;
             }
-            int count = StationData.names.length;
+            int count = list.names.length;
             if (count > 0) {
                 if (selected < top) {
                     top = selected;

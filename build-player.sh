@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 ROOT=$(cd .. && pwd)
 PROGUARD="$ROOT/tools/proguard-7.10.0/lib/proguard.jar"
-APP_NAME=Radio2v23
+APP_NAME=Radio2v24
 MIDLET_CLASS=player.PlayerMIDlet
 
 if [ ! -f "$PROGUARD" ]; then
@@ -16,11 +16,11 @@ if [ ! -f "$PROGUARD" ]; then
 fi
 
 rm -rf build "dist/$APP_NAME.jar" "dist/$APP_NAME.jad" \
-    "dist/Radio.jar" "dist/Radio.jad" "dist/Radio2.jar" "dist/Radio2.jad" "dist/Radio2-2.3.jar" "dist/Radio2-2.3.jad" "dist/Radio2v23.jar" "dist/Radio2v23.jad"
+    "dist/Radio.jar" "dist/Radio.jad" "dist/Radio2.jar" "dist/Radio2.jad" "dist/Radio2-2.3.jar" "dist/Radio2-2.3.jad" "dist/Radio2v23.jar" "dist/Radio2v23.jad" "dist/Radio2v24.jar" "dist/Radio2v24.jad"
 mkdir -p build/classes build/stubs build/obf dist
 
 # 1. API stubs (compile-time only, not included in the JAR).
-find ../browser/stubs -name '*.java' > build/stubs.list
+find ../browser/stubs stubs -name '*.java' > build/stubs.list
 javac --release 8 -encoding UTF-8 -d build/stubs @build/stubs.list
 jar cf build/midp-stubs.jar -C build/stubs .
 
@@ -53,7 +53,7 @@ java -jar "$PROGUARD" @proguard-player.pro -libraryjars "$JAVA_BASE"
 cat > build/MANIFEST.MF <<EOF
 Manifest-Version: 1.0
 MIDlet-Name: $APP_NAME
-MIDlet-Version: 2.3
+MIDlet-Version: 2.4
 MIDlet-Vendor: Local
 MIDlet-1: $APP_NAME, , $MIDLET_CLASS
 MIDlet-Permissions: javax.microedition.io.Connector.http
@@ -72,7 +72,7 @@ printf 'MIDlet-Jar-Size: %s\r\n' "$SIZE"
 printf 'MIDlet-Jar-URL: %s.jar\r\n' "$APP_NAME"
 printf 'MIDlet-Name: %s\r\n' "$APP_NAME"
 printf 'MIDlet-Vendor: Local\r\n'
-printf 'MIDlet-Version: 2.3\r\n'
+printf 'MIDlet-Version: 2.4\r\n'
 printf 'MIDlet-Permissions: javax.microedition.io.Connector.http\r\n'
 printf 'MicroEdition-Configuration: CLDC-1.1\r\n'
 printf 'MicroEdition-Profile: MIDP-2.0\r\n'
