@@ -17,7 +17,7 @@ A collection of software, utilities, and J2ME applications developed for the rug
 An internet radio client optimized for the screen resolution and physical keypad of the Samsung GT-B2710.
 
 ### Key Features:
-* HTTP/HTTPS audio stream playback.
+* HTTP audio stream playback.
 * Convenient navigation and control via the phone's numeric keypad.
 * Background playback support (depending on firmware capabilities).
 
