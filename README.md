@@ -2,7 +2,7 @@
 
 A collection of software, utilities, and J2ME applications developed for the rugged **Samsung GT-B2710 (Xcover 271)** feature phone.
 
-[![Telegram](https://shields.io)](https://t.me/vmark1055)
+[![Telegram](https://shields.io)](https://t.me/+BJoAq7JDkb05MjBi)
 
 ---
 
@@ -30,4 +30,4 @@ An internet radio client optimized for the screen resolution and physical keypad
 ## 💬 Feedback & Support
 
 For questions, suggestions, or supporting the project, join our Telegram channel:
-👉 **[Join Telegram Channel](https://t.me/vmark1055)**
+👉 **[Join Telegram Channel](https://t.me/+BJoAq7JDkb05MjBi)**
